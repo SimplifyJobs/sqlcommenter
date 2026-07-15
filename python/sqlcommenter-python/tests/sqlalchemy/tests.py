@@ -68,6 +68,12 @@ class Tests(SQLAlchemyTestCase):
             static_tags={'application': 'run-parser'},
         )
 
+    def test_static_tags_are_escaped(self):
+        self.assertSQL(
+            "SELECT 1 /*application='bad%%2A/%%20DROP%%20TABLE%%20users%%3B'*/;",
+            static_tags={'application': 'bad*/ DROP TABLE users;'},
+        )
+
     def test_opencensus(self):
         with mock_opencensus_tracer():
             self.assertSQL(
@@ -110,6 +116,13 @@ class FlaskTests(SQLAlchemyTestCase):
     def test_all_data(self, get_info):
         self.assertSQL(
             "SELECT 1 /*controller='c',framework='flask',route='/'*/;",
+        )
+
+    @mock.patch('google.cloud.sqlcommenter.sqlalchemy.executor.get_flask_info', return_value=flask_info)
+    def test_static_tags_with_framework_data(self, get_info):
+        self.assertSQL(
+            "SELECT 1 /*application='run-parser',controller='c',framework='flask',route='/'*/;",
+            static_tags={'application': 'run-parser'},
         )
 
     @mock.patch('google.cloud.sqlcommenter.sqlalchemy.executor.get_flask_info', return_value=flask_info)

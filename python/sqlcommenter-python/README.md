@@ -69,6 +69,7 @@ engine = sqlalchemy.create_engine(...)
 listener = BeforeExecuteFactory(
     with_db_driver=True,
     with_db_framework=True,
+    static_tags={'application': 'run-parser'},
     # you may use one of opencensus or opentelemetry
     with_opencensus=True,
     with_opentelemetry=True,
@@ -76,6 +77,9 @@ listener = BeforeExecuteFactory(
 sqlalchemy.event.listen(engine, 'before_cursor_execute', listener, retval=True)
 engine.execute(...) # comment will be added before execution
 ```
+
+Use `static_tags` to add fixed metadata to every query executed by the engine.
+Static tag keys and values are escaped using the standard sqlcommenter encoding.
 
 which will produce a backend log such as when viewed on Postgresql
 ```shell
