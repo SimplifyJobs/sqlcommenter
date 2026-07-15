@@ -62,6 +62,12 @@ class Tests(SQLAlchemyTestCase):
             with_db_framework=True,
         )
 
+    def test_static_tags(self):
+        self.assertSQL(
+            "SELECT 1 /*application='run-parser'*/;",
+            static_tags={'application': 'run-parser'},
+        )
+
     def test_opencensus(self):
         with mock_opencensus_tracer():
             self.assertSQL(
