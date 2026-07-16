@@ -33,7 +33,9 @@ logger = logging.getLogger(__name__)
 def BeforeExecuteFactory(
         with_framework=True, with_controller=True, with_route=True,
         with_opencensus=False, with_opentelemetry=False, with_db_driver=False,
-        with_db_framework=False):
+        with_db_framework=False, static_tags=None):
+
+    static_tags = dict(static_tags or {})
 
     attributes = {
         'framework': with_framework,
@@ -65,6 +67,7 @@ def BeforeExecuteFactory(
 
         # Filter down to just the requested attributes.
         data = {k: v for k, v in data.items() if attributes.get(k)}
+        data.update(static_tags)
 
         if with_opencensus and with_opentelemetry:
             logger.warning(
